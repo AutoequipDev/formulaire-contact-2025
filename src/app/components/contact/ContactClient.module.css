@@ -1,0 +1,76 @@
+.wrapper {
+  width: 100vw;
+  height: 100dvh;
+  display: grid;
+  grid-template-columns: auto 1fr; /* 👈 l'image prend ce dont elle a besoin, le form prend le reste */
+}
+
+.imageCol {
+  width: 100%;
+  height: 100dvh;
+  /* image collée à gauche, entièrement visible */
+  background: url("/images/imagebg.png") left center / contain no-repeat;
+}
+
+
+.image {
+  height: 100%;                  /* pleine hauteur */
+  width: auto;                   /* garde les proportions */
+  max-width: 40vw;               /* 👈 limite à 40% max de la largeur */
+  object-fit: contain;           /* jamais recadrée */
+  display: block;
+}
+
+.formCol {
+  height: 100%;                 /* prend toute la hauteur */
+  overflow: auto;                /* le formulaire scrolle si besoin */
+  display: flex;
+  align-items: center;
+  justify-content: center;
+
+}
+/* Agrandir tout le contenu à l'intérieur du Paper */
+.bigForm :global(.mantine-Input-label) {
+  font-size: 1.15rem;
+  line-height: 1.35;
+  white-space: normal;
+}
+
+.bigForm :global(.mantine-Input-input) {
+  height: 68px;          /* 👈 hauteur des inputs */
+  font-size: 1.15rem;
+  padding: 16px 18px;    /* plus d'air */
+}
+
+.bigForm :global(textarea.mantine-Input-input) {
+  min-height: 200px;     /* textarea bien plus haute */
+  height: auto;          /* laisser grandir si besoin */
+  line-height: 1.5;
+  padding: 16px 18px;
+}
+
+.bigForm :global(.mantine-Button-root) {
+  height: 64px;          /* 👈 gros boutons */
+  font-size: 1.1rem;
+  padding-inline: 24px;
+}
+
+.bigForm :global(.mantine-Stepper-stepLabel) {
+  font-size: 1.08rem;
+  line-height: 1.3;
+  white-space: normal;    /* labels sur plusieurs lignes */
+}
+
+/* un peu plus d'espacement vertical entre les blocs */
+.bigForm :global(.mantine-Stack-root) {
+  gap: 16px;
+}
+
+@media (max-width: 62em) { /* ≈ md */
+  .wrapper {
+    grid-template-columns: 1fr;  /* mobile: form en full width */
+  }
+  .imageCol {
+    display: none;               /* cache l'image sur mobile */
+  }
+}

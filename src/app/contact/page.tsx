@@ -1,4 +1,5 @@
 import ContactClient from "@/app/components/contact/ContactClient";
+import styles from "./contact-bg.module.css";
 
 export const metadata = {
   title: "Contact",
@@ -6,5 +7,9 @@ export const metadata = {
 };
 
 export default function ContactPage() {
-  return <ContactClient />;
+  return (
+    <div className={styles.bg}>
+      <ContactClient />
+    </div>
+  );
 }

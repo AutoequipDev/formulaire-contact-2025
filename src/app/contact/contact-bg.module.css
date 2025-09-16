@@ -1,0 +1,7 @@
+/* app/contact/contact-bg.module.css */
+.bg {
+  min-height: 100dvh;
+  /* Supprime le background image pour éviter le doublon */
+  background: none;
+  display: flex;
+}
