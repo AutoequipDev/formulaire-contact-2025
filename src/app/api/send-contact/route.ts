@@ -16,7 +16,7 @@ export async function POST(req: Request) {
       objet: "📩 Nouveau formulaire client",
       corps: "Veuillez trouver ci-joint le formulaire complété.",
       signature: "Système AutoEquip",
-      destinataire: "ton-email@autoequip.fr", // 👈 prédéfini
+      destinataire: "theo.leveleux@autoequip.fr", 
       attachments: [
         {
           filename: "formulaire.pdf",
