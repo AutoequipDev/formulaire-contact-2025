@@ -1,9 +1,10 @@
 "use client";
 
-import { Paper, Stepper, MantineProvider, createTheme } from "@mantine/core";
+import { Paper, Stepper, MantineProvider, createTheme ,Divider} from "@mantine/core";
 import { useForm } from "@mantine/form";
 import { useState } from "react";
 import { notifications } from "@mantine/notifications";
+import classes from "./StepperStyles.module.css";
 
 import ContactHeader from "./ContactHeader";
 import CompanyStep from "./CompanyStep";
@@ -11,17 +12,34 @@ import ContactsStep from "./ContactsStep";
 import DocumentsStep from "./DocumentsStep";
 import type { ContactFormValues } from "./types";
 import styles from "./ContactClient.module.css";
+import { IconAlertTriangle } from "@tabler/icons-react";
 
 export default function ContactClient() {
   const [active, setActive] = useState<number>(0);
   const [submitting, setSubmitting] = useState(false);
+  const [completed, setCompleted] = useState<Record<number, boolean>>({
+    0: false,
+    1: false,
+    2: false, // optionnel si tu veux marquer la dernière comme complétée après submit
+  });
 
-  // 🔥 Thème local bien "grand"
+  function warnIncomplete() {
+  notifications.show({
+    title: "Informations manquantes",
+    message: "Complétez les champs requis avant de passer à l’étape suivante.",
+    color: "yellow",
+    withCloseButton: true,
+    autoClose: 2500,
+    icon: <IconAlertTriangle size={18} />,
+  });
+}
+
+
   const contactTheme = createTheme({
     scale: 1.3, // grossit paddings/hauteurs globalement
     fontSizes: { sm: "1rem", md: "1.1rem", lg: "1.25rem", xl: "3rem" },
     components: {
-      TextInput: { defaultProps: { size: "xl", radius: "md" } },
+      TextInput: { defaultProps: { size: "lg", radius: "md" } },
       Select:    { defaultProps: { size: "xl", radius: "md" } },
       Textarea:  { defaultProps: { size: "xl", radius: "md", minRows: 8 } },
       Checkbox:  { defaultProps: { size: "xl" } },
@@ -32,10 +50,11 @@ export default function ContactClient() {
         radio: { width: 30, height: 30 },
       },
     },     
-   Button:    { defaultProps: { size: "xl", radius: "md" } },
+   Button:    { defaultProps: { size: "md", radius: "md" } },
       Stepper:   { defaultProps: { size: "xl" }, styles: { stepLabel: { whiteSpace: "normal", lineHeight: 1.3 } } },
       InputLabel:{ styles: { label: { whiteSpace: "normal", lineHeight: 1.3 } } },
     },
+    
   });
 
   const form = useForm<ContactFormValues>({
@@ -73,37 +92,106 @@ export default function ContactClient() {
     },
   });
 
-  const next = () => {
-    if (active === 0) {
-      const { hasErrors } = form.validate();
-      if (hasErrors) return;
-      setActive(1);
+const next = () => {
+  if (active === 0) {
+    const { hasErrors } = form.validate();
+    if (hasErrors) {
+      warnIncomplete();                // ⬅️ notification
       return;
     }
-    if (active === 1) {
-      const emailRegex = /^\S+@\S+\.\S+$/;
-      (["contactCommandes","contactFacturation","contactComptabilite","contactDirection"] as const).forEach((key) => {
+    setCompleted((c) => ({ ...c, 0: true }));
+    setActive(1);
+    return;
+  }
+
+  if (active === 1) {
+    const emailRegex = /^\S+@\S+\.\S+$/;
+    (["contactCommandes","contactFacturation","contactComptabilite","contactDirection"] as const)
+      .forEach((key) => {
         const emails = form.values[key].emails;
         if (emails.some((e) => !emailRegex.test(e))) {
           form.setFieldError(`${key}.emails`, "Adresse e-mail invalide");
         }
       });
-      if (Object.keys(form.errors).length) return;
-      setActive(2);
+
+    if (Object.keys(form.errors).length) {
+      warnIncomplete();                // ⬅️ notification
+      return;
     }
-  };
+
+    setCompleted((c) => ({ ...c, 1: true }));
+    setActive(2);
+  }
+};
+
 
   const prev = () => setActive((v) => Math.max(v - 1, 0));
 
-  const onSubmit = () => {
-    setSubmitting(true);
-    setTimeout(() => {
-      setSubmitting(false);
-      notifications.show({ title: "Message envoyé", message: "Merci, nous revenons vers vous rapidement." });
-      form.reset();
-      setActive(0);
-    }, 600);
-  };
+  // Contrôle le clic sur les steps
+ const handleStepClick = (index: number) => {
+  if (index <= active) {
+    setActive(index);
+    return;
+  }
+  const canGo = Array.from({ length: index }).every((_, i) => completed[i]);
+  if (canGo) {
+    setActive(index);
+  } else {
+    warnIncomplete();                  // ⬅️ notification
+  }
+};
+
+
+const onSubmit = async (values: ContactFormValues) => {
+  setSubmitting(true);
+  console.log("🚀 Envoi du formulaire avec valeurs :", values);
+
+  try {
+    const res = await fetch("/api/send-contact", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(values),
+    });
+
+    console.log("📡 Réponse brute de l’API:", res.status, res.statusText);
+
+    const data = await res.json().catch(() => null);
+    console.log("📦 Réponse JSON de l’API:", data);
+
+    if (!res.ok) {
+      notifications.show({
+        title: "Erreur",
+        message: "Impossible d'envoyer le mail ❌",
+        color: "red",
+      });
+      return;
+    }
+
+    setCompleted((c) => ({ ...c, 2: true }));
+    notifications.show({
+      title: "Message envoyé",
+      message: "Formulaire transmis par email ✅",
+      color: "green",
+    });
+
+    form.reset();
+    setActive(0);
+    setCompleted({ 0: false, 1: false, 2: false });
+  } catch (error) {
+    console.error("💥 Erreur côté client:", error);
+    notifications.show({
+      title: "Erreur",
+      message: "Une erreur est survenue pendant l'envoi.",
+      color: "red",
+    });
+  } finally {
+    setSubmitting(false);
+  }
+};
+
+
+
+
 
   return (
     <div className={styles.wrapper}>
@@ -116,10 +204,9 @@ export default function ContactClient() {
       <div className={styles.formCol}>
         <MantineProvider theme={contactTheme}>
           <Paper
-            className={styles.bigForm}   // 👈 applique les overrides CSS ci-dessus
             shadow="sm"
             p="lg"
-            radius="md"
+            radius="0"
             withBorder
             style={{
               background: "rgba(255,255,255,0.9)",
@@ -133,11 +220,26 @@ export default function ContactClient() {
           >
             <ContactHeader step={active} />
 
-            <Stepper active={active} onStepClick={setActive} mb="lg">
-              <Stepper.Step label="Société & adresses" />
-              <Stepper.Step label="Contacts" />
-              <Stepper.Step label="Documents" />
-            </Stepper>
+
+<Stepper 
+      active={active}
+      onStepClick={handleStepClick}   // ⬅️ remplace setActive direct
+      mb="lg"
+      size="xl"
+      className={classes.stepper}
+      classNames={{
+        step: classes.step,
+        stepLabel: classes.stepLabel,
+        stepIcon: classes.stepIcon,
+        separator: classes.separator,
+      }}
+    >
+      <Stepper.Step label="Société & adresses" />
+      <Stepper.Step label="Contacts" />
+      <Stepper.Step label="Documents" />
+    </Stepper>
+
+
 
             <form onSubmit={form.onSubmit(onSubmit)}>
               {active === 0 && <CompanyStep form={form} onNext={next} />}

@@ -25,7 +25,7 @@ export default function DocumentsStep({
       <Divider label="Documents" />
 
       <FileInput
-        label="Documents Kbis (moins de 6 mois) *"
+        label="Documents Kbis (moins de 6 mois)"
         withAsterisk
         placeholder="Choisissez un fichier"
         accept="application/pdf,image/*"
@@ -34,7 +34,7 @@ export default function DocumentsStep({
       />
 
       <FileInput
-        label="Pièce d’identité du gérant de la société (recto/verso) *"
+        label="Pièce d’identité du gérant de la société (recto/verso)"
         withAsterisk
         placeholder="Ajoutez 2 fichiers (recto & verso)"
         multiple
@@ -44,7 +44,7 @@ export default function DocumentsStep({
       />
 
       <FileInput
-        label="RIB *"
+        label="RIB"
         withAsterisk
         placeholder="Choisissez un fichier"
         accept="application/pdf,image/*"
