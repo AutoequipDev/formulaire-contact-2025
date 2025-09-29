@@ -1,8 +1,19 @@
 "use client";
 
-import { Stack, TextInput, Grid, Text, Group, Radio, Switch, Button, Divider } from "@mantine/core";
+import {
+  Stack,
+  TextInput,
+  Grid,
+  Text,
+  Group,
+  Radio,
+  Switch,
+  Button,
+  Divider,
+} from "@mantine/core";
 import type { UseFormReturnType } from "@mantine/form";
 import type { ContactFormValues } from "./types";
+import ZipCity from "./ZipCity";
 
 export default function CompanyStep({
   form,
@@ -13,10 +24,17 @@ export default function CompanyStep({
 }) {
   const different = form.values.hasDifferentShipping;
 
+  const toDigits14 = (v: string) => v.replace(/\D/g, "").slice(0, 14);
+  const formatSiret = (digits: string) => {
+    const d = toDigits14(digits);
+    const parts = [d.slice(0, 3), d.slice(3, 6), d.slice(6, 9), d.slice(9, 14)].filter(Boolean);
+    return parts.join(" ");
+  };
+
   return (
     <Stack>
       <TextInput
-        label={<Text component="span" c="black"  fw={600}>Nom de la société</Text>}
+        label={<Text component="span" c="black" fw={600}>Nom de la société</Text>}
         withAsterisk
         size="lg"
         {...form.getInputProps("companyName")}
@@ -33,31 +51,19 @@ export default function CompanyStep({
             {...form.getInputProps("billing.address1")}
           />
         </Grid.Col>
+
         <Grid.Col span={12}>
           <TextInput
-            label={<Text component="span" c="black" fw={600}>Complément d'adresse</Text>}
+            label={<Text component="span" c="black" fw={600}>Complément d&apos;adresse</Text>}
             size="lg"
             placeholder="Bâtiment, étage..."
             {...form.getInputProps("billing.address2")}
           />
         </Grid.Col>
-        <Grid.Col span={{ base: 12, sm: 4 }}>
-          <TextInput
-            label={<Text component="span" c="black" fw={600}>Code Postal</Text>}
-            placeholder="75001"
-            withAsterisk
-            size="lg"
-            {...form.getInputProps("billing.zip")}
-          />
-        </Grid.Col>
-        <Grid.Col span={{ base: 12, sm: 8 }}>
-          <TextInput
-            label={<Text component="span" c="black" fw={600}>Ville</Text>}
-            placeholder="Paris"
-            withAsterisk
-            size="lg"
-            {...form.getInputProps("billing.city")}
-          />
+
+        {/* ⬇️ CP + Ville (facturation) */}
+        <Grid.Col span={12}>
+          <ZipCity form={form} path="billing" required />
         </Grid.Col>
       </Grid>
 
@@ -78,56 +84,59 @@ export default function CompanyStep({
               {...form.getInputProps("shipping.address1")}
             />
           </Grid.Col>
+
           <Grid.Col span={12}>
             <TextInput
-              label={<Text component="span" c="black" fw={600}>Complément d'adresse</Text>}
+              label={<Text component="span" c="black" fw={600}>Complément d&apos;adresse</Text>}
               placeholder="Bâtiment, étage..."
               {...form.getInputProps("shipping.address2")}
             />
           </Grid.Col>
-          <Grid.Col span={{ base: 12, sm: 4 }}>
-            <TextInput
-              label={<Text component="span" c="black" fw={600}>Code Postal</Text>}
-              placeholder="75001"
-              withAsterisk
-              size="lg"
-              {...form.getInputProps("shipping.zip")}
-            />
-          </Grid.Col>
-          <Grid.Col span={{ base: 12, sm: 8 }}>
-            <TextInput
-              label={<Text component="span" c="black" fw={600}>Ville</Text>}
-              placeholder="Paris"
-              withAsterisk
-              size="lg"
-              {...form.getInputProps("shipping.city")}
-            />
+
+          {/* ⬇️ CP + Ville (livraison) */}
+          <Grid.Col span={12}>
+            <ZipCity form={form} path="shipping" required />
           </Grid.Col>
         </Grid>
       )}
-    {/* ⬇️ séparateur avant le Stepper */}
-    <Divider my="md" variant="solid" />
+
+      <Divider my="md" variant="solid" />
+
+      {/* SIRET avec formatage et saisie digits-only */}
       <TextInput
         label={<Text component="span" c="black" fw={600}>N° SIRET (ex: 123 456 789 12345)</Text>}
         placeholder="__ __ __ __ __ __ __ __ __ __ __"
         withAsterisk
         size="lg"
-        {...form.getInputProps("siret")}
+        value={formatSiret(form.values.siret)}
+        onChange={(e) => form.setFieldValue("siret", toDigits14(e.currentTarget.value))}
+        inputMode="numeric"
+        pattern="\d*"
+        onKeyDown={(e) => {
+          const allowed = ["Backspace", "Delete", "ArrowLeft", "ArrowRight", "Tab", "Home", "End"];
+          if (allowed.includes(e.key)) return;
+          if (!/^\d$/.test(e.key)) e.preventDefault();
+        }}
+        onPaste={(e) => {
+          e.preventDefault();
+          const pasted = (e.clipboardData.getData("text") || "").replace(/\D/g, "");
+          form.setFieldValue("siret", toDigits14(form.values.siret + pasted));
+        }}
+        rightSectionWidth={38}
+        rightSection={<Text size="xs" c="dimmed">{form.values.siret.length}/14</Text>}
       />
 
       <Radio.Group
-        label={<Text component="span" fw={700} size="1.25rem" c="black">Secteur d&apos;activité</Text>}
+        label={<Text component="span" fw={700} fz="xl" c="black">Secteur d&apos;activité</Text>}
         withAsterisk
-        size="lg"
         {...form.getInputProps("sector")}
       >
-        {/* même ligne, gros espacements */}
-        <Group mt="sm" gap="xl" wrap="nowrap">
-          <Radio value="Mécanique"    label="Mécanique"    size="xl" styles={{ label: { color: "black", fontSize: "1.8rem" }, radio: { width: 30, height: 30 } }} />
-          <Radio value="Carrosserie"  label="Carrosserie"  size="xl" styles={{ label: { color: "black", fontSize: "1.8rem" }, radio: { width: 30, height: 30 } }} />
-          <Radio value="Distributeur" label="Distributeur" size="xl" styles={{ label: { color: "black", fontSize: "1.8rem" }, radio: { width: 30, height: 30 } }} />
-          <Radio value="Loueur"       label="Loueur"       size="xl" styles={{ label: { color: "black", fontSize: "1.8rem" }, radio: { width: 30, height: 30 } }} />
-          <Radio value="Agent"        label="Agent"        size="xl" styles={{ label: { color: "black", fontSize: "1.8rem" }, radio: { width: 30, height: 30 } }} />
+        <Group mt="md" gap="xl" wrap="nowrap" align="center">
+          <Radio value="Mécanique"    size="md" label={<Text fz="lg">Mécanique</Text>} />
+          <Radio value="Carrosserie"  size="md" label={<Text fz="lg">Carrosserie</Text>} />
+          <Radio value="Distributeur" size="md" label={<Text fz="lg">Distributeur</Text>} />
+          <Radio value="Loueur"       size="md" label={<Text fz="lg">Loueur</Text>} />
+          <Radio value="Agent"        size="md" label={<Text fz="lg">Agent</Text>} />
         </Group>
       </Radio.Group>
 

@@ -1,6 +1,8 @@
 "use client";
 
-import { Paper, Stepper, MantineProvider, createTheme ,Divider} from "@mantine/core";
+import { Paper, Stepper, MantineProvider, createTheme } from "@mantine/core";
+import Image from "next/image";
+
 import { useForm } from "@mantine/form";
 import { useState } from "react";
 import { notifications } from "@mantine/notifications";
@@ -22,6 +24,9 @@ export default function ContactClient() {
     1: false,
     2: false, // optionnel si tu veux marquer la dernière comme complétée après submit
   });
+  // juste au-dessus de handleStepClick
+const OPTIONAL_STEPS = new Set<number>([1]); // le step "Contacts" est optionnel
+
 
   function warnIncomplete() {
   notifications.show({
@@ -39,17 +44,9 @@ export default function ContactClient() {
     scale: 1.3, // grossit paddings/hauteurs globalement
     fontSizes: { sm: "1rem", md: "1.1rem", lg: "1.25rem", xl: "3rem" },
     components: {
-      TextInput: { defaultProps: { size: "lg", radius: "md" } },
-      Select:    { defaultProps: { size: "xl", radius: "md" } },
-      Textarea:  { defaultProps: { size: "xl", radius: "md", minRows: 8 } },
       Checkbox:  { defaultProps: { size: "xl" } },
-    Radio: {
-      defaultProps: { size: "xl" },
-      styles: {
-        label: { fontSize: "1.25rem" },
-        radio: { width: 30, height: 30 },
-      },
-    },     
+    
+       
    Button:    { defaultProps: { size: "md", radius: "md" } },
       Stepper:   { defaultProps: { size: "xl" }, styles: { stepLabel: { whiteSpace: "normal", lineHeight: 1.3 } } },
       InputLabel:{ styles: { label: { whiteSpace: "normal", lineHeight: 1.3 } } },
@@ -129,61 +126,64 @@ const next = () => {
 
   // Contrôle le clic sur les steps
  const handleStepClick = (index: number) => {
+  // retour en arrière = toujours OK
   if (index <= active) {
     setActive(index);
     return;
   }
-  const canGo = Array.from({ length: index }).every((_, i) => completed[i]);
+
+  // on n'exige "completed" que pour les steps OBLIGATOIRES (< index)
+  const canGo = Array.from({ length: index }).every((_, i) => 
+    OPTIONAL_STEPS.has(i) || completed[i]
+  );
+
   if (canGo) {
     setActive(index);
   } else {
-    warnIncomplete();                  // ⬅️ notification
+    warnIncomplete();
   }
 };
 
 
+
 const onSubmit = async (values: ContactFormValues) => {
   setSubmitting(true);
-  console.log("🚀 Envoi du formulaire avec valeurs :", values);
-
   try {
-    const res = await fetch("/api/send-contact", {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify(values),
+    // 1) séparer les fichiers du reste
+    const { kbis, rib, identityDocs, ...withoutFiles } = values;
+
+    // 2) construire un FormData
+    const fd = new FormData();
+    fd.append("payload", JSON.stringify(withoutFiles)); // les champs non-binaires
+
+    if (kbis instanceof File) fd.append("kbis", kbis, kbis.name);
+    if (rib  instanceof File) fd.append("rib",  rib,  rib.name);
+    (identityDocs ?? []).forEach((f, i) => {
+      if (f instanceof File) fd.append("identityDocs", f, f.name || `identity_${i + 1}`);
     });
 
-    console.log("📡 Réponse brute de l’API:", res.status, res.statusText);
+    // 3) envoyer SANS headers manuels
+    const res = await fetch("/api/send-contact", {
+      method: "POST",
+      body: fd,
+    });
 
     const data = await res.json().catch(() => null);
-    console.log("📦 Réponse JSON de l’API:", data);
 
-    if (!res.ok) {
-      notifications.show({
-        title: "Erreur",
-        message: "Impossible d'envoyer le mail ❌",
-        color: "red",
-      });
+    if (!res.ok || !data?.success) {
+      notifications.show({ title: "Erreur", message: "Impossible d'envoyer le mail ❌", color: "red" });
       return;
     }
 
     setCompleted((c) => ({ ...c, 2: true }));
-    notifications.show({
-      title: "Message envoyé",
-      message: "Formulaire transmis par email ✅",
-      color: "green",
-    });
+    notifications.show({ title: "Message envoyé", message: "Formulaire transmis par email ✅", color: "green" });
 
     form.reset();
     setActive(0);
     setCompleted({ 0: false, 1: false, 2: false });
   } catch (error) {
     console.error("💥 Erreur côté client:", error);
-    notifications.show({
-      title: "Erreur",
-      message: "Une erreur est survenue pendant l'envoi.",
-      color: "red",
-    });
+    notifications.show({ title: "Erreur", message: "Une erreur est survenue pendant l'envoi.", color: "red" });
   } finally {
     setSubmitting(false);
   }
@@ -193,12 +193,22 @@ const onSubmit = async (values: ContactFormValues) => {
 
 
 
+
   return (
     <div className={styles.wrapper}>
       {/* Colonne image */}
       <div className={styles.imageCol} aria-hidden>
-        <img src="/images/imagebg.png" alt="" className={styles.image} />
-      </div>
+<Image
+   src="/images/imagebg.png"
+   alt=""
+   className={styles.image}
+   width={1600}
+   height={1200}
+   priority
+   // ou: fill si ton wrapper est positionné
+   // fill
+   // sizes="(max-width: 768px) 100vw, 50vw"
+/>      </div>
 
       {/* Colonne formulaire */}
       <div className={styles.formCol}>
