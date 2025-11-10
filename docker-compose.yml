@@ -1,0 +1,25 @@
+services:
+
+  frontend:
+    container_name: frontend
+    build:
+      context: .
+      
+    restart: always
+    environment:
+      - NODE_ENV=production
+    ports:
+      - 3000:3000
+    env_file: ./.env
+ 
+  # web:
+  #   image: ghcr.io/theoleveleux/formulaire-contact_2025:latest   # sera remplacé par le workflow
+  #   restart: unless-stopped
+  #   env_file: .env
+  #   ports:
+  #     - "80:3000"
+  #   healthcheck:
+  #     test: ["CMD", "wget", "-qO-", "http://localhost:3000/"]
+  #     interval: 30s
+  #     timeout: 5s
+  #     retries: 5

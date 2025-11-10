@@ -28,7 +28,7 @@ export default function ContactSection({
       <TagsInput
         label="Adresses mails"
         description="Ajoutez une ou plusieurs adresses"
-        placeholder="ajouter un email et appuyer sur Entrée"
+        placeholder="ajouter un email"
         {...form.getInputProps(`${path}.emails`)}
       />
       <TextInput

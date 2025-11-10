@@ -1,36 +1,92 @@
-export const runtime = "nodejs";
+// app/api/send-contact/route.ts
 import { NextResponse } from "next/server";
 import { pushEmail } from "@/app/lib/mailer";
-import { generatePdfBuffer } from "@/app/lib/pdfGenerator";
+import { generatePdfBuffer, type ContactFormValues } from "@/app/lib/pdfGenerator";
+
+export const runtime = "nodejs";
+
+const fileToBuffer = async (f: File | null) => (f ? Buffer.from(await f.arrayBuffer()) : null);
 
 export async function POST(req: Request) {
+  const ct = req.headers.get("content-type") || "";
+  console.log("🧪 Content-Type:", ct);
+
   try {
-      console.log("📟 API /api/send-contact HIT"); // doit apparaître en terminal
+    let values: ContactFormValues;
+    let kbis: File | null = null;
+    let rib: File | null = null;
+    let identityDocs: File[] = [];
 
-    const body = await req.json(); // les valeurs du formulaire
-        console.log("📩 Données reçues dans l’API:", body);
+    if (ct.includes("multipart/form-data")) {
+      const formData = await req.formData();
+      console.log("🧪 formData keys:", Array.from(formData.keys()));
 
-    const pdfBuffer = await generatePdfBuffer(body);
+      const payloadStr = formData.get("payload") as string | null;
+      if (!payloadStr) {
+        return NextResponse.json({ success: false, error: "payload manquant" }, { status: 400 });
+      }
+      values = JSON.parse(payloadStr);
+
+      kbis = (formData.get("kbis") as File) || null;
+      rib = (formData.get("rib") as File) || null;
+      identityDocs = (formData.getAll("identityDocs").filter(Boolean) as File[]) || [];
+
+      // logs tailles
+      console.log("📎 KBIS:", kbis ? `${kbis.name} • ${kbis.size}o • ${kbis.type}` : "—");
+      console.log("📎 RIB:",  rib  ? `${rib.name} • ${rib.size}o • ${rib.type}`   : "—");
+      console.log(
+        "📎 ID docs:",
+        identityDocs.length
+          ? identityDocs.map((f) => `${f.name} • ${f.size}o • ${f.type}`)
+          : "—"
+      );
+    } else if (ct.includes("application/json")) {
+      // ⛔️ Si tu veux *obligatoirement* les PJ, renvoie une erreur:
+      return NextResponse.json(
+        { success: false, error: "Requête JSON reçue : envoyez en multipart/form-data pour inclure les pièces jointes." },
+        { status: 415 }
+      );
+      // Sinon, dé-commente pour tolérer JSON sans PJ:
+      // values = await req.json();
+    } else {
+      return NextResponse.json(
+        { success: false, error: `Content-Type non supporté: ${ct}` },
+        { status: 415 }
+      );
+    }
+
+    const kbisBuf = await fileToBuffer(kbis);
+    const ribBuf = await fileToBuffer(rib);
+    const identityBufs = await Promise.all(identityDocs.map(fileToBuffer));
+
+    // Génère le PDF récap (affiche juste les noms)
+    const pdfBuffer = await generatePdfBuffer(values);
+
+
+    const attachments = [
+      { filename: "formulaire.pdf", content: pdfBuffer, contentType: "application/pdf" },
+      ...(kbisBuf ? [{ filename: kbis?.name || "kbis", content: kbisBuf, contentType: kbis?.type || "application/octet-stream" }] : []),
+      ...(ribBuf  ? [{ filename: rib?.name  || "rib",  content: ribBuf,  contentType: rib?.type  || "application/octet-stream" }] : []),
+      ...identityBufs.map((buf, i) => ({
+        filename: identityDocs[i]?.name || `identite_${i + 1}`,
+        content: buf!,
+        contentType: identityDocs[i]?.type || "application/octet-stream",
+      })),
+    ];
+
+    console.log("📦 Attachments à envoyer:", attachments.map(a => a.filename));
 
     const success = await pushEmail({
       objet: "📩 Nouveau formulaire client",
-      corps: "Veuillez trouver ci-joint le formulaire complété.",
+      corps: "Veuillez trouver ci-joint le formulaire complété ainsi que les pièces fournies.",
       signature: "Système AutoEquip",
-      destinataire: "theo.leveleux@autoequip.fr", 
-      attachments: [
-        {
-          filename: "formulaire.pdf",
-          content: pdfBuffer,
-          contentType: "application/pdf",
-        },
-      ],
+      destinataire: process.env.EMAIL_DESTINATAIRE || "",
+      attachments,
     });
-        console.log("📬 Résultat pushEmail:", success);
-
 
     return NextResponse.json({ success });
   } catch (e) {
-    console.error(e);
+    console.error("Erreur envoi mail:", e);
     return NextResponse.json({ success: false, error: "Erreur envoi mail" }, { status: 500 });
   }
 }
