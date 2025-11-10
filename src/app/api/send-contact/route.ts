@@ -80,7 +80,7 @@ export async function POST(req: Request) {
       objet: "📩 Nouveau formulaire client",
       corps: "Veuillez trouver ci-joint le formulaire complété ainsi que les pièces fournies.",
       signature: "Système AutoEquip",
-      destinataire: "theo.leveleux@autoequip.fr",
+      destinataire: process.env.EMAIL_DESTINATAIRE || "",
       attachments,
     });
 
