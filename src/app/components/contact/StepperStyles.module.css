@@ -1,0 +1,28 @@
+.stepper {} /* scope optionnel si tu veux */
+
+.step {
+  /* rien ici : sert juste de hook sur l'élément step */
+}
+
+.stepLabel {
+  font-size: 1.25rem;
+  line-height: 1.35;
+  color: #000;            /* noir par défaut */
+}
+
+/* quand l'étape est complétée -> grisé */
+.step[data-completed] .stepLabel {
+  color: #868e96;         /* gray-6 */
+}
+
+/* pastilles + grosses */
+.stepIcon {
+  width: 40px;
+  height: 40px;
+  font-size: 18px;        /* taille du numéro/icone dans la pastille */
+}
+
+/* séparateur un peu plus épais */
+.separator {
+  height: 3px;
+}
