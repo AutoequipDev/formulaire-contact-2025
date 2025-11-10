@@ -101,24 +101,56 @@ const next = () => {
     return;
   }
 
-  if (active === 1) {
-    const emailRegex = /^\S+@\S+\.\S+$/;
-    (["contactCommandes","contactFacturation","contactComptabilite","contactDirection"] as const)
-      .forEach((key) => {
-        const emails = form.values[key].emails;
-        if (emails.some((e) => !emailRegex.test(e))) {
-          form.setFieldError(`${key}.emails`, "Adresse e-mail invalide");
-        }
-      });
+ if (active === 1) {
+  const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+  let hasEmailError = false;
+  let hasMissingContact = false;
 
-    if (Object.keys(form.errors).length) {
-      warnIncomplete();                // ⬅️ notification
-      return;
+  (["contactCommandes", "contactFacturation", "contactComptabilite", "contactDirection"] as const).forEach(
+    (key) => {
+      const contact = form.values[key];
+      const emails = contact.emails ?? [];
+      const phone = contact.phone?.trim() ?? "";
+      const name = contact.name?.trim() ?? "";
+
+      // 1️⃣ Validation des emails
+      const invalidEmails = emails.filter((e) => e.trim().length > 0 && !emailRegex.test(e));
+      if (invalidEmails.length > 0) {
+        form.setFieldError(`${key}.emails`, "Adresse e-mail invalide");
+        hasEmailError = true;
+      }
+
+      // 2️⃣ Si un nom est renseigné → il faut au moins un moyen de contact
+      const hasAnyContact = emails.some((e) => e.trim().length > 0) || phone.length > 0;
+      if (name && !hasAnyContact) {
+        form.setFieldError(
+          `${key}.phone`,
+          "Renseignez au moins un e-mail ou un téléphone pour ce contact"
+        );
+        hasMissingContact = true;
+      }
     }
+  );
 
-    setCompleted((c) => ({ ...c, 1: true }));
-    setActive(2);
+  // 🚫 Blocage si problème de mail ou de contact manquant
+  if (hasEmailError || hasMissingContact) {
+    warnIncomplete();
+    return;
   }
+
+  // 🔍 Validation Mantine générale (adresses, siret, etc.)
+  const { hasErrors } = form.validate();
+  if (hasErrors) {
+    warnIncomplete();
+    return;
+  }
+
+  // ✅ Si tout est bon, on passe à l’étape suivante
+  setCompleted((c) => ({ ...c, 1: true }));
+  setActive(2);
+}
+
+
 };
 
 

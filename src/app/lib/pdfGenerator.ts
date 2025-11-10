@@ -154,9 +154,10 @@ function drawContactCard(
   const lineGap = 4;
 
   // Lignes : "Nom", "E-mails" (en une ligne si vide), puis chaque email, puis "Téléphone"
-  const lines: string[] = [
-    `Nom: ${c.name || "—"}`,
-    ...(c.emails && c.emails.length ? ["E-mails:", ...c.emails.map((e) => `• ${e}`)] : ["E-mails: —"]),
+ const lines: string[] = [
+    `Nom et prénom: ${c.name || "—"}`,
+        ...(c.emails && c.emails.length ? ["E-mails:", ...c.emails.map((e) => `• ${e}`)] : ["E-mails: —"]),
+
     `Téléphone: ${c.phone || "—"}`,
   ];
 
