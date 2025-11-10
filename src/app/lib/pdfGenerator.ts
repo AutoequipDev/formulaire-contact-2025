@@ -258,11 +258,13 @@ export async function generatePdfBuffer(values: ContactFormValues): Promise<Buff
   y = sectionTitle(pageRef.page, "Documents fournis", fonts, margin, y);
   y = drawLeftLine(pageRef.page, "Voir pièce jointe de l’email", fonts, margin, y);
 
-  // — Section Remarques
-  y -= 50; // ligne blanche supplémentaire
-  y = sectionTitle(pageRef.page, "Remarques", fonts, margin, y);
-  y = drawHr(pageRef.page, margin, contentW, y);
-  y = drawKV(pdfDoc, pageRef, fonts, margin, y, contentW, "Message", fmtText(values.remarks));
+// — Section Remarques
+pageRef.page = pdfDoc.addPage();
+y = pageRef.page.getSize().height - margin;
+
+y = sectionTitle(pageRef.page, "Remarques", fonts, margin, y);
+y = drawHr(pageRef.page, margin, contentW, y);
+y = drawKV(pdfDoc, pageRef, fonts, margin, y, contentW, "Message", fmtText(values.remarks));
 
   const bytes = await pdfDoc.save();
   return Buffer.from(bytes);
