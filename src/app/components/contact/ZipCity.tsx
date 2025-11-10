@@ -1,6 +1,6 @@
 "use client";
 
-import { Group, TextInput } from "@mantine/core";
+import { Group, TextInput, Text } from "@mantine/core";
 import { useEffect, useMemo, useState } from "react";
 import { useDebouncedValue } from "@mantine/hooks";
 import type { UseFormReturnType } from "@mantine/form";
@@ -76,7 +76,6 @@ export default function ZipCity({
     };
   }, [debouncedZip]);
 
-  // Suggestions pour autocomplétion HTML standard
   const datalistId = `${path}-city-suggestions`;
   const cityData = useMemo(() => cities, [cities]);
 
@@ -84,9 +83,14 @@ export default function ZipCity({
     <Group wrap="nowrap" grow align="flex-end">
       {/* Champ Code postal */}
       <TextInput
-        label={labelZip}
+        label={
+          <Text component="span" c="black" fw={600}>
+            {labelZip}
+          </Text>
+        }
         placeholder="75001"
         withAsterisk={required}
+        size="lg"
         disabled={disabled}
         value={zipLocal}
         onChange={(e) => {
@@ -100,9 +104,13 @@ export default function ZipCity({
         error={form.errors[zipField as any]}
       />
 
-      {/* Champ Ville (saisie libre + suggestions natives) */}
+      {/* Champ Ville */}
       <TextInput
-        label={labelCity}
+        label={
+          <Text component="span" c="black" fw={600}>
+            {labelCity}
+          </Text>
+        }
         placeholder={
           debouncedZip.length === 5
             ? loading
@@ -112,15 +120,16 @@ export default function ZipCity({
               : "Saisissez une ville"
             : "Saisissez un code postal"
         }
-        list={datalistId} // 👈 active le <datalist> HTML
+        list={datalistId}
         withAsterisk={required}
+        size="lg"
         disabled={disabled}
         value={form.values[path].city || ""}
         onChange={(e) => form.setFieldValue(cityField, e.currentTarget.value)}
         error={form.errors[cityField as any]}
       />
 
-      {/* Liste de suggestions HTML native */}
+      {/* Suggestions natives */}
       <datalist id={datalistId}>
         {cityData.map((city) => (
           <option key={city} value={city} />
