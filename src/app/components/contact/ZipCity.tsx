@@ -1,6 +1,6 @@
 "use client";
 
-import { Group, TextInput, Select } from "@mantine/core";
+import { Group, TextInput, Text } from "@mantine/core";
 import { useEffect, useMemo, useState } from "react";
 import { useDebouncedValue } from "@mantine/hooks";
 import type { UseFormReturnType } from "@mantine/form";
@@ -34,16 +34,15 @@ export default function ZipCity({
 
   const [zipLocal, setZipLocal] = useState<string>(form.values[path].zip ?? "");
   const [debouncedZip] = useDebouncedValue(zipLocal, 250);
-
   const [loading, setLoading] = useState(false);
   const [cities, setCities] = useState<string[]>([]);
 
-  // Sync external form value -> local (utile si reset form)
+  // Synchronise la valeur externe du formulaire
   useEffect(() => {
     setZipLocal(form.values[path].zip ?? "");
   }, [form.values[path].zip, path]);
 
-  // Fetch villes quand CP = 5 chiffres
+  // 🔎 Récupère les villes quand le code postal est complet (5 chiffres)
   useEffect(() => {
     const zip = toDigits5(debouncedZip);
     if (zip.length !== 5) {
@@ -55,19 +54,15 @@ export default function ZipCity({
     (async () => {
       setLoading(true);
       try {
-        const url = `https://geo.api.gouv.fr/communes?codePostal=${zip}&fields=nom,codesPostaux,code&format=json`;
-        const res = await fetch(url);
+        const res = await fetch(
+          `https://geo.api.gouv.fr/communes?codePostal=${zip}&fields=nom&format=json`
+        );
         if (!res.ok) throw new Error(`HTTP ${res.status}`);
         const data: Commune[] = await res.json();
 
         if (!cancelled) {
           const list = (data ?? []).map((c) => c.nom).sort((a, b) => a.localeCompare(b, "fr"));
           setCities(list);
-
-          // si la ville actuelle ne correspond pas aux suggestions, on la vide
-          if (list.length && !list.includes(form.values[path].city)) {
-            form.setFieldValue(cityField, "");
-          }
         }
       } catch {
         if (!cancelled) setCities([]);
@@ -79,21 +74,23 @@ export default function ZipCity({
     return () => {
       cancelled = true;
     };
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [debouncedZip, path]);
+  }, [debouncedZip]);
 
-  // Données pour <Select>
-  const cityData = useMemo(
-    () => cities.map((c) => ({ value: c, label: c })),
-    [cities]
-  );
+  const datalistId = `${path}-city-suggestions`;
+  const cityData = useMemo(() => cities, [cities]);
 
   return (
     <Group wrap="nowrap" grow align="flex-end">
+      {/* Champ Code postal */}
       <TextInput
-        label={labelZip}
+        label={
+          <Text component="span" c="black" fw={600}>
+            {labelZip}
+          </Text>
+        }
         placeholder="75001"
         withAsterisk={required}
+        size="lg"
         disabled={disabled}
         value={zipLocal}
         onChange={(e) => {
@@ -104,37 +101,40 @@ export default function ZipCity({
         inputMode="numeric"
         pattern="\d*"
         maxLength={5}
-        onKeyDown={(e) => {
-          const allowed = ["Backspace", "Delete", "ArrowLeft", "ArrowRight", "Tab", "Home", "End"];
-          if (allowed.includes(e.key)) return;
-          if (!/^\d$/.test(e.key)) e.preventDefault();
-        }}
-        onPaste={(e) => {
-          e.preventDefault();
-          const pasted = (e.clipboardData.getData("text") || "").replace(/\D/g, "");
-          const next = toDigits5(zipLocal + pasted);
-          setZipLocal(next);
-          form.setFieldValue(zipField, next);
-        }}
         error={form.errors[zipField as any]}
       />
 
-      <Select
-        label={labelCity}
-        placeholder={debouncedZip.length === 5 ? "Sélectionner une ville" : "Saisissez un code postal"}
-        withAsterisk={required}
-        disabled={disabled || debouncedZip.length !== 5}
-        data={cityData}
-        searchable
-        nothingFoundMessage={
-          debouncedZip.length === 5 ? "Aucune commune trouvée" : "Saisissez un code postal"
+      {/* Champ Ville */}
+      <TextInput
+        label={
+          <Text component="span" c="black" fw={600}>
+            {labelCity}
+          </Text>
         }
-        value={form.values[path].city || null}
-        onChange={(v) => form.setFieldValue(cityField, v || "")}
-        rightSectionWidth={loading ? 0 : undefined}
-        comboboxProps={{ withinPortal: true }}
+        placeholder={
+          debouncedZip.length === 5
+            ? loading
+              ? "Chargement des villes..."
+              : cities.length
+              ? "Choisir ou saisir une ville"
+              : "Saisissez une ville"
+            : "Saisissez un code postal"
+        }
+        list={datalistId}
+        withAsterisk={required}
+        size="lg"
+        disabled={disabled}
+        value={form.values[path].city || ""}
+        onChange={(e) => form.setFieldValue(cityField, e.currentTarget.value)}
         error={form.errors[cityField as any]}
       />
+
+      {/* Suggestions natives */}
+      <datalist id={datalistId}>
+        {cityData.map((city) => (
+          <option key={city} value={city} />
+        ))}
+      </datalist>
     </Group>
   );
 }

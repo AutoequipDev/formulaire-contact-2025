@@ -1,6 +1,6 @@
 "use client";
 
-import { Stack, TextInput, TagsInput } from "@mantine/core";
+import { Stack, TextInput } from "@mantine/core";
 import type { UseFormReturnType } from "@mantine/form";
 import type { ContactFormValues } from "./types";
 
@@ -17,20 +17,34 @@ export default function ContactSection({
     | "contactDirection";
   form: UseFormReturnType<ContactFormValues>;
 }) {
+  const emailsArray = form.values[path].emails || [];
+
   return (
     <Stack>
       <strong>{title}</strong>
+
       <TextInput
         label="Nom et prénom"
         placeholder="Ex. Jean Dupont"
         {...form.getInputProps(`${path}.name`)}
       />
-      <TagsInput
-        label="Adresses mails"
-        description="Ajoutez une ou plusieurs adresses"
-        placeholder="ajouter un email"
-        {...form.getInputProps(`${path}.emails`)}
+
+      <TextInput
+        label="Adresses e-mail"
+        description="Séparez plusieurs adresses avec des « ; »"
+        placeholder="ex. contact@exemple.com; support@exemple.com"
+        value={emailsArray.join("; ")}
+        onChange={(e) => {
+          const raw = e.currentTarget.value;
+          const parts = raw
+            .split(";")
+            .map((s) => s.trim())
+            .filter((s) => s.length > 0);
+          form.setFieldValue(`${path}.emails`, parts);
+        }}
+        error={form.errors[`${path}.emails`]}
       />
+
       <TextInput
         label="Téléphone"
         placeholder="06 12 34 56 78"

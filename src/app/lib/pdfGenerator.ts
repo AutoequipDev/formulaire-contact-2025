@@ -154,9 +154,10 @@ function drawContactCard(
   const lineGap = 4;
 
   // Lignes : "Nom", "E-mails" (en une ligne si vide), puis chaque email, puis "Téléphone"
-  const lines: string[] = [
-    `Nom: ${c.name || "—"}`,
-    ...(c.emails && c.emails.length ? ["E-mails:", ...c.emails.map((e) => `• ${e}`)] : ["E-mails: —"]),
+ const lines: string[] = [
+    `Nom et prénom: ${c.name || "—"}`,
+        ...(c.emails && c.emails.length ? ["E-mails:", ...c.emails.map((e) => `• ${e}`)] : ["E-mails: —"]),
+
     `Téléphone: ${c.phone || "—"}`,
   ];
 
@@ -258,11 +259,13 @@ export async function generatePdfBuffer(values: ContactFormValues): Promise<Buff
   y = sectionTitle(pageRef.page, "Documents fournis", fonts, margin, y);
   y = drawLeftLine(pageRef.page, "Voir pièce jointe de l’email", fonts, margin, y);
 
-  // — Section Remarques
-  y -= 50; // ligne blanche supplémentaire
-  y = sectionTitle(pageRef.page, "Remarques", fonts, margin, y);
-  y = drawHr(pageRef.page, margin, contentW, y);
-  y = drawKV(pdfDoc, pageRef, fonts, margin, y, contentW, "Message", fmtText(values.remarks));
+// — Section Remarques
+pageRef.page = pdfDoc.addPage();
+y = pageRef.page.getSize().height - margin;
+
+y = sectionTitle(pageRef.page, "Remarques", fonts, margin, y);
+y = drawHr(pageRef.page, margin, contentW, y);
+y = drawKV(pdfDoc, pageRef, fonts, margin, y, contentW, "Message", fmtText(values.remarks));
 
   const bytes = await pdfDoc.save();
   return Buffer.from(bytes);

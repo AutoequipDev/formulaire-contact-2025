@@ -19,7 +19,7 @@ export default function ContactsStep({
       <Divider label="Contacts" />
       <ContactSection title="Contact commandes" path="contactCommandes" form={form} />
       <Divider />
-      <ContactSection title="Contact facturation (envoi des factures par mail)" path="contactFacturation" form={form} />
+      <ContactSection title="Contact facturation" path="contactFacturation" form={form} />
       <Divider />
       <ContactSection title="Contact comptabilité" path="contactComptabilite" form={form} />
       <Divider />
