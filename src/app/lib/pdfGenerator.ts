@@ -177,6 +177,7 @@ function drawContactCard(
   });
 
   // Titre
+  pageRef.page.drawText(titleTxt, { x: x + 10, y: y - 16, size: 13, font: fonts.bold, color: rgb(0.12, 0.12, 0.12) });
 
   let yy = y - 34;
   for (const line of lines) {
