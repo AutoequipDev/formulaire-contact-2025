@@ -210,6 +210,7 @@ const onSubmit = async (values: ContactFormValues) => {
     setCompleted((c) => ({ ...c, 2: true }));
     notifications.show({ title: "Message envoyé", message: "Formulaire transmis par email ✅", color: "green" });
 
+    // TEMPORAIRE: Désactivé pour debug
     form.reset();
     setActive(0);
     setCompleted({ 0: false, 1: false, 2: false });

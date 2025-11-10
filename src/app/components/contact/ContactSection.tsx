@@ -47,8 +47,12 @@ export default function ContactSection({
 
       <TextInput
         label="Téléphone"
-        placeholder="06 12 34 56 78"
+        placeholder="0612345678"
         {...form.getInputProps(`${path}.phone`)}
+        onChange={(e) => {
+          const numericValue = e.currentTarget.value.replace(/\D/g, "");
+          form.setFieldValue(`${path}.phone`, numericValue);
+        }}
       />
     </Stack>
   );
