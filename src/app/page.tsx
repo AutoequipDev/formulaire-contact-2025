@@ -1,8 +1,8 @@
 import ContactPage from "@/app/contact/page";
 
 export const metadata = {
-  title: "Contact",
-  description: "Formulaire de contact",
+  title: "Formulaire de contact",
+  description: "Formulaire de création de compte AutoEquip",
 };
 
 export default function MainPage() {
