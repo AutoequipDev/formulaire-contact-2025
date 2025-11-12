@@ -28,6 +28,11 @@ export default function DocumentsStep({
         label="Documents Kbis (moins de 6 mois)"
         withAsterisk
         placeholder="Choisissez un fichier"
+        styles={{
+          input: {
+            fontSize: '16px',
+          }
+        }}
         accept="application/pdf,image/*"
         value={form.values.kbis}
         onChange={(file) => form.setFieldValue("kbis", file)}
@@ -38,6 +43,11 @@ export default function DocumentsStep({
         withAsterisk
         placeholder="Ajoutez 2 fichiers (recto & verso)"
         multiple
+        styles={{
+          input: {
+            fontSize: '16px',
+          }
+        }}
         accept="application/pdf,image/*"
         value={form.values.identityDocs}
         onChange={(files) => form.setFieldValue("identityDocs", files || [])}
@@ -45,6 +55,11 @@ export default function DocumentsStep({
 
       <FileInput
         label="RIB"
+        styles={{
+          input: {
+            fontSize: '16px',
+          }
+        }}
         withAsterisk
         placeholder="Choisissez un fichier"
         accept="application/pdf,image/*"
@@ -52,7 +67,7 @@ export default function DocumentsStep({
         onChange={(file) => form.setFieldValue("rib", file)}
       />
 
-      <Divider label="Remarques diverses" />
+      <Divider  label="Remarques diverses" />
       <Textarea
         placeholder="Votre message ou précision…"
         minRows={4}

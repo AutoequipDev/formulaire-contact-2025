@@ -36,7 +36,13 @@ export default function CompanyStep({
       <TextInput
         label={<Text component="span" c="black" fw={600}>Nom de la société</Text>}
         withAsterisk
+        placeholder="Ex: AutoEquip"
         size="lg"
+        styles={{
+          input: {
+            fontSize: '16px',
+          }
+        }}
         {...form.getInputProps("companyName")}
       />
 
@@ -48,6 +54,11 @@ export default function CompanyStep({
             placeholder="Adresse"
             withAsterisk
             size="lg"
+            styles={{
+          input: {
+            fontSize: '16px',
+          }
+        }}
             {...form.getInputProps("billing.address1")}
           />
         </Grid.Col>
@@ -57,6 +68,11 @@ export default function CompanyStep({
             label={<Text component="span" c="black" fw={600}>Complément d&apos;adresse</Text>}
             size="lg"
             placeholder="Bâtiment, étage..."
+            styles={{
+          input: {
+            fontSize: '16px',
+          }
+        }}
             {...form.getInputProps("billing.address2")}
           />
         </Grid.Col>
@@ -70,6 +86,7 @@ export default function CompanyStep({
       <Switch
         label={<Text component="span" c="black" fw={600}>Adresse de Livraison différente</Text>}
         checked={different}
+        
         onChange={(e) => form.setFieldValue("hasDifferentShipping", e.currentTarget.checked)}
       />
 
@@ -80,6 +97,11 @@ export default function CompanyStep({
               label={<Text component="span" c="black" fw={600}>Adresse de Livraison</Text>}
               placeholder="Adresse"
               withAsterisk
+              styles={{
+          input: {
+            fontSize: '16px',
+          }
+        }}
               size="lg"
               {...form.getInputProps("shipping.address1")}
             />
@@ -89,6 +111,11 @@ export default function CompanyStep({
             <TextInput
               label={<Text component="span" c="black" fw={600}>Complément d&apos;adresse</Text>}
               placeholder="Bâtiment, étage..."
+              styles={{
+          input: {
+            fontSize: '16px',
+          }
+        }}
               {...form.getInputProps("shipping.address2")}
             />
           </Grid.Col>
@@ -128,7 +155,6 @@ export default function CompanyStep({
 
       <Radio.Group
         label={<Text component="span" fw={700} fz="xl" c="black">Secteur d&apos;activité</Text>}
-        withAsterisk
         {...form.getInputProps("sector")}
       >
         <Group mt="md" gap="xl" wrap="nowrap" align="center">
