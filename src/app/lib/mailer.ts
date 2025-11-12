@@ -2,7 +2,7 @@ import nodemailer from "nodemailer";
 
 type Attachment =
   | { filename: string; path: string; cid?: string }
-  | { filename: string; content: Buffer | string; contentType: string };
+  | { filename: string; content: Buffer | string; contentType: string; cid?: string };
 
 type EmailOptions = {
   objet: string;
@@ -33,6 +33,8 @@ export async function pushEmail(options: EmailOptions): Promise<boolean> {
     <p>${corps}</p>
     <br>
     ${signature ? `<p>${signature}</p>` : ""}
+    <br>
+    <img src="cid:signature@autoequip" alt="Signature" style="max-width: 600px; height: auto;" />
   `;
 
   const mailOptions = {

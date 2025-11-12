@@ -211,9 +211,9 @@ const onSubmit = async (values: ContactFormValues) => {
     notifications.show({ title: "Message envoyé", message: "Formulaire transmis par email ✅", color: "green" });
 
     // TEMPORAIRE: Désactivé pour debug
-    form.reset();
-    setActive(0);
-    setCompleted({ 0: false, 1: false, 2: false });
+    // form.reset();
+    // setActive(0);
+    // setCompleted({ 0: false, 1: false, 2: false });
   } catch (error) {
     console.error("💥 Erreur côté client:", error);
     notifications.show({ title: "Erreur", message: "Une erreur est survenue pendant l'envoi.", color: "red" });

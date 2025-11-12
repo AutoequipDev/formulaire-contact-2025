@@ -2,6 +2,8 @@
 import { NextResponse } from "next/server";
 import { pushEmail } from "@/app/lib/mailer";
 import { generatePdfBuffer, type ContactFormValues } from "@/app/lib/pdfGenerator";
+import { readFileSync } from "fs";
+import path from "path";
 
 export const runtime = "nodejs";
 
@@ -62,17 +64,22 @@ export async function POST(req: Request) {
     // Génère le PDF récap (affiche juste les noms)
     const pdfBuffer = await generatePdfBuffer(values);
 
+    // Charge la signature depuis public/signature.png
+    const signaturePath = path.join(process.cwd(), "public", "signature.png");
+    const signatureBuffer = readFileSync(signaturePath);
 
-       const attachments = [
+    const attachments = [
       { filename: "formulaire.pdf", content: pdfBuffer, contentType: "application/pdf" },
       ...(kbisBuf ? [{ filename: "KBIS_"+kbis?.name , content: kbisBuf, contentType: kbis?.type || "application/octet-stream" }] : []),
       ...(ribBuf  ? [{ filename: "RIB_"+rib?.name,  content: ribBuf,  contentType: rib?.type  || "application/octet-stream" }] : []),
-      
+
       ...identityBufs.map((buf, i) => ({
         filename: `CNI_${i + 1}_`+identityDocs[i]?.name ,
         content: buf!,
         contentType: identityDocs[i]?.type || "application/octet-stream",
       })),
+      // Signature en tant qu'image inline (pas en PJ)
+      { filename: "signature.png", content: signatureBuffer, contentType: "image/png", cid: "signature@autoequip" },
     ];
 
     console.log("📦 Attachments à envoyer:", attachments.map(a => a.filename));
