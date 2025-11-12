@@ -90,6 +90,11 @@ export default function ZipCity({
         }
         placeholder="75001"
         withAsterisk={required}
+        styles={{
+          input: {
+            fontSize: '16px',
+          }
+        }}
         size="lg"
         disabled={disabled}
         value={zipLocal}
@@ -120,6 +125,11 @@ export default function ZipCity({
               : "Saisissez une ville"
             : "Saisissez un code postal"
         }
+        styles={{
+          input: {
+            fontSize: '16px',
+          }
+        }}
         list={datalistId}
         withAsterisk={required}
         size="lg"
