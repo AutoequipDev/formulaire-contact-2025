@@ -63,12 +63,13 @@ export async function POST(req: Request) {
     const pdfBuffer = await generatePdfBuffer(values);
 
 
-    const attachments = [
+       const attachments = [
       { filename: "formulaire.pdf", content: pdfBuffer, contentType: "application/pdf" },
-      ...(kbisBuf ? [{ filename: kbis?.name || "kbis", content: kbisBuf, contentType: kbis?.type || "application/octet-stream" }] : []),
-      ...(ribBuf  ? [{ filename: rib?.name  || "rib",  content: ribBuf,  contentType: rib?.type  || "application/octet-stream" }] : []),
+      ...(kbisBuf ? [{ filename: "KBIS_"+kbis?.name , content: kbisBuf, contentType: kbis?.type || "application/octet-stream" }] : []),
+      ...(ribBuf  ? [{ filename: "RIB_"+rib?.name,  content: ribBuf,  contentType: rib?.type  || "application/octet-stream" }] : []),
+      
       ...identityBufs.map((buf, i) => ({
-        filename: identityDocs[i]?.name || `identite_${i + 1}`,
+        filename: `CNI_${i + 1}_`+identityDocs[i]?.name ,
         content: buf!,
         contentType: identityDocs[i]?.type || "application/octet-stream",
       })),
