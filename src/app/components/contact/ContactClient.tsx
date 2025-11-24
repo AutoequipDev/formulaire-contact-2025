@@ -264,11 +264,12 @@ const onSubmit = async (values: ContactFormValues) => {
             <ContactHeader step={active} />
 
 
-<Stepper 
+<Stepper
       active={active}
-      onStepClick={handleStepClick}   // ⬅️ remplace setActive direct
+      onStepClick={handleStepClick}
       mb="lg"
       size="xl"
+      orientation="horizontal"
       className={classes.stepper}
       classNames={{
         step: classes.step,

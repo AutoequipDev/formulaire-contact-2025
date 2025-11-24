@@ -1,6 +1,6 @@
 "use client";
 
-import { Group, TextInput, Text } from "@mantine/core";
+import { Box, TextInput, Text } from "@mantine/core";
 import { useEffect, useMemo, useState } from "react";
 import { useDebouncedValue } from "@mantine/hooks";
 import type { UseFormReturnType } from "@mantine/form";
@@ -61,7 +61,9 @@ export default function ZipCity({
         const data: Commune[] = await res.json();
 
         if (!cancelled) {
-          const list = (data ?? []).map((c) => c.nom).sort((a, b) => a.localeCompare(b, "fr"));
+          const list = (data ?? [])
+            .map((c) => c.nom)
+            .sort((a, b) => a.localeCompare(b, "fr"));
           setCities(list);
         }
       } catch {
@@ -80,64 +82,74 @@ export default function ZipCity({
   const cityData = useMemo(() => cities, [cities]);
 
   return (
-    <Group wrap="nowrap" grow align="flex-end">
+    <Box
+      style={{
+        display: "flex",
+        gap: "1rem",
+        alignItems: "flex-end",
+      }}
+    >
       {/* Champ Code postal */}
-      <TextInput
-        label={
-          <Text component="span" c="black" fw={600}>
-            {labelZip}
-          </Text>
-        }
-        placeholder="75001"
-        withAsterisk={required}
-        styles={{
-          input: {
-            fontSize: '16px',
+      <Box style={{ flex: "1 1 50%" }}>
+        <TextInput
+          label={
+            <Text component="span" c="black" fw={600}>
+              {labelZip}
+            </Text>
           }
-        }}
-        size="lg"
-        disabled={disabled}
-        value={zipLocal}
-        onChange={(e) => {
-          const digits = toDigits5(e.currentTarget.value);
-          setZipLocal(digits);
-          form.setFieldValue(zipField, digits);
-        }}
-        inputMode="numeric"
-        pattern="\d*"
-        maxLength={5}
-        error={form.errors[zipField as any]}
-      />
+          placeholder="75001"
+          withAsterisk={required}
+          styles={{
+            input: {
+              fontSize: "16px",
+            },
+          }}
+          size="lg"
+          disabled={disabled}
+          value={zipLocal}
+          onChange={(e) => {
+            const digits = toDigits5(e.currentTarget.value);
+            setZipLocal(digits);
+            form.setFieldValue(zipField, digits);
+          }}
+          inputMode="numeric"
+          pattern="\d*"
+          maxLength={5}
+          error={form.errors[zipField as any]}
+        />
+      </Box>
 
       {/* Champ Ville */}
-      <TextInput
-        label={
-          <Text component="span" c="black" fw={600}>
-            {labelCity}
-          </Text>
-        }
-        placeholder={
-          debouncedZip.length === 5
-            ? loading
-              ? "Chargement des villes..."
-              : cities.length
-              ? "Choisir ou saisir une ville"
-              : "Saisissez une ville"
-            : "Saisissez un code postal"
-        }
-        styles={{
-          input: {
-            fontSize: '16px',
+      <Box style={{ flex: "1 1 50%" }}>
+        <TextInput
+          label={
+            <Text component="span" c="black" fw={600}>
+              {labelCity}
+            </Text>
           }
-        }}
-        list={datalistId}
-        withAsterisk={required}
-        size="lg"
-        disabled={disabled}
-        value={form.values[path].city || ""}
-        onChange={(e) => form.setFieldValue(cityField, e.currentTarget.value)}
-        error={form.errors[cityField as any]}
-      />
+          placeholder={
+            debouncedZip.length === 5
+              ? loading
+                ? "Chargement des villes..."
+                : cities.length
+                ? "Choisir ou saisir une ville"
+                : "Saisissez une ville"
+              : "Saisissez un code postal"
+          }
+          styles={{
+            input: {
+              fontSize: "16px",
+            },
+          }}
+          list={datalistId}
+          withAsterisk={required}
+          size="lg"
+          disabled={disabled}
+          value={form.values[path].city || ""}
+          onChange={(e) => form.setFieldValue(cityField, e.currentTarget.value)}
+          error={form.errors[cityField as any]}
+        />
+      </Box>
 
       {/* Suggestions natives */}
       <datalist id={datalistId}>
@@ -145,6 +157,6 @@ export default function ZipCity({
           <option key={city} value={city} />
         ))}
       </datalist>
-    </Group>
+    </Box>
   );
 }
