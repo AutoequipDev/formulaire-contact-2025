@@ -1,4 +1,4 @@
-.stepper {} /* scope optionnel si tu veux */
+.stepper {}
 
 .step {
   /* rien ici : sert juste de hook sur l'élément step */
@@ -7,22 +7,56 @@
 .stepLabel {
   font-size: 1.25rem;
   line-height: 1.35;
-  color: #000;            /* noir par défaut */
+  color: #000;
 }
 
 /* quand l'étape est complétée -> grisé */
 .step[data-completed] .stepLabel {
-  color: #868e96;         /* gray-6 */
+  color: #868e96;
 }
 
 /* pastilles + grosses */
 .stepIcon {
   width: 40px;
   height: 40px;
-  font-size: 18px;        /* taille du numéro/icone dans la pastille */
+  font-size: 18px;
 }
 
 /* séparateur un peu plus épais */
 .separator {
   height: 3px;
+}
+
+/* Mobile - stepper ultra compact */
+@media (max-width: 768px) {
+  .stepper {
+    padding: 0 !important;
+  }
+
+  .step {
+    padding: 0 !important;
+    gap: 0.25rem !important;
+  }
+
+  .stepLabel {
+    font-size: 0.7rem !important;
+    line-height: 1.2 !important;
+    font-weight: 500 !important;
+  }
+
+  .stepIcon {
+    width: 26px !important;
+    height: 26px !important;
+    font-size: 11px !important;
+    min-width: 26px !important;
+    min-height: 26px !important;
+  }
+
+  .separator {
+    height: 2px !important;
+    margin-left: 4px !important;
+    margin-right: 4px !important;
+    flex: 0 0 8px !important;
+    min-width: 8px !important;
+  }
 }
