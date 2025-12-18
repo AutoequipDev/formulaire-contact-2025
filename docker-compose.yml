@@ -1,25 +1,36 @@
 services:
-
   frontend:
-    container_name: frontend
+    container_name: formulaire-contact-frontend
     build:
       context: .
-      
+      dockerfile: Dockerfile
     restart: always
     environment:
       - NODE_ENV=production
     ports:
-      - 3000:3000
-    env_file: ./.env
- 
-  # web:
-  #   image: ghcr.io/theoleveleux/formulaire-contact_2025:latest   # sera remplacé par le workflow
-  #   restart: unless-stopped
-  #   env_file: .env
-  #   ports:
-  #     - "80:3000"
-  #   healthcheck:
-  #     test: ["CMD", "wget", "-qO-", "http://localhost:3000/"]
-  #     interval: 30s
-  #     timeout: 5s
-  #     retries: 5
+      - "80:3000"
+    env_file: .env
+
+    # Configuration des logs pour diagnostic
+    logging:
+      driver: "json-file"
+      options:
+        max-size: "10m"
+        max-file: "3"
+        tag: "{{.Name}}"
+
+    # Healthcheck robuste avec auto-restart
+    healthcheck:
+      test: ["CMD", "wget", "--no-verbose", "--tries=1", "--spider", "http://localhost:3000/"]
+      interval: 30s
+      timeout: 10s
+      retries: 5
+      start_period: 60s
+
+    # Limites de ressources pour éviter les crashs mémoire
+    deploy:
+      resources:
+        limits:
+          memory: 1G
+        reservations:
+          memory: 512M
