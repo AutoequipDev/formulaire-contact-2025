@@ -2,18 +2,23 @@ import nodemailer from "nodemailer";
 
 type Attachment =
   | { filename: string; path: string; cid?: string }
-  | { filename: string; content: Buffer | string; contentType: string; cid?: string };
+  | {
+      filename: string;
+      content: Buffer | string;
+      contentType: string;
+      cid?: string;
+    };
 
 type EmailOptions = {
   objet: string;
   corps: string;
   signature?: string;
-  destinataire: string;
+  destinataire: string[];
   attachments?: Attachment[];
 };
 
 const SHOP_EMAIL_SENDER = process.env.EMAIL_SENDER || "";
-const SHOP_EMAIL_PASSWORD = process.env.EMAIL_PASSWORD|| "";
+const SHOP_EMAIL_PASSWORD = process.env.EMAIL_PASSWORD || "";
 
 // ⚡ Config transporteur SMTP (Outlook dans ton exemple)
 const transporter = nodemailer.createTransport({
@@ -26,8 +31,7 @@ const transporter = nodemailer.createTransport({
 
 export async function pushEmail(options: EmailOptions): Promise<boolean> {
   const { objet, corps, signature, destinataire, attachments } = options;
-    console.log("📨 Tentative d’envoi d’email avec options:", options);
-
+  console.log("📨 Tentative d’envoi d’email avec options:", options);
 
   const emailContent = `
     <p>${corps}</p>
@@ -43,9 +47,8 @@ export async function pushEmail(options: EmailOptions): Promise<boolean> {
     subject: objet,
     html: emailContent,
     attachments: attachments || [],
-    
   };
-    console.log("✅ Email envoyé à", options.destinataire);
+  console.log("✅ Email envoyé à", options.destinataire);
 
   try {
     await transporter.sendMail(mailOptions);
