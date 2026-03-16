@@ -352,19 +352,14 @@ export default function ContactClient() {
             alt="AutoEquip"
             width={180}
             height={70}
-            style={{ objectFit: "contain", display: "block", marginBottom: "-12px" }}
+            style={{ objectFit: "contain", display: "block" }}
           />
-          <div className={styles.imageQr}>
-            {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img src="/api/qrcode" alt="QR code autoequip.shop" width={90} height={90} />
-            <span className={styles.imageQrLabel}>www.autoequip.shop</span>
-          </div>
         </div>
       </div>
 
       {/* ── Colonne formulaire ── */}
       <div className={styles.formCol}>
-        <div className={styles.formInner}>
+<div className={styles.formInner}>
           <MantineProvider theme={contactTheme}>
             <ContactHeader step={active} />
 
