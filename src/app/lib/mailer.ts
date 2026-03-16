@@ -20,7 +20,6 @@ type EmailOptions = {
 const SHOP_EMAIL_SENDER = process.env.EMAIL_SENDER || "";
 const SHOP_EMAIL_PASSWORD = process.env.EMAIL_PASSWORD || "";
 
-// ⚡ Config transporteur SMTP (Outlook dans ton exemple)
 const transporter = nodemailer.createTransport({
   service: "outlook",
   auth: {
@@ -31,7 +30,6 @@ const transporter = nodemailer.createTransport({
 
 export async function pushEmail(options: EmailOptions): Promise<boolean> {
   const { objet, corps, signature, destinataire, attachments } = options;
-  console.log("📨 Tentative d’envoi d’email avec options:", options);
 
   const emailContent = `
     <p>${corps}</p>
@@ -48,14 +46,11 @@ export async function pushEmail(options: EmailOptions): Promise<boolean> {
     html: emailContent,
     attachments: attachments || [],
   };
-  console.log("✅ Email envoyé à", options.destinataire);
 
   try {
     await transporter.sendMail(mailOptions);
-    console.log("✅ Email envoyé avec succès à", destinataire);
     return true;
-  } catch (error) {
-    console.error("❌ Erreur lors de l'envoi de l'email:", error);
+  } catch {
     return false;
   }
 }

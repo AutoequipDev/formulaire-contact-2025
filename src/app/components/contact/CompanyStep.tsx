@@ -9,12 +9,39 @@ import {
   Radio,
   Switch,
   Button,
-  Divider,
 } from "@mantine/core";
 import { useMediaQuery } from "@mantine/hooks";
 import type { UseFormReturnType } from "@mantine/form";
 import type { ContactFormValues } from "./types";
 import ZipCity from "./ZipCity";
+
+const SectionTitle = ({ children }: { children: React.ReactNode }) => (
+  <div style={{
+    display: "flex",
+    alignItems: "center",
+    gap: "12px",
+    marginTop: "8px",
+    marginBottom: "4px",
+  }}>
+    <span style={{
+      width: "3px",
+      height: "16px",
+      background: "var(--ae-red)",
+      borderRadius: "2px",
+      flexShrink: 0,
+    }} />
+    <span style={{
+      fontFamily: "'DM Sans', sans-serif",
+      fontSize: "0.72rem",
+      fontWeight: 600,
+      letterSpacing: "0.14em",
+      textTransform: "uppercase",
+      color: "var(--ae-charcoal)",
+    }}>
+      {children}
+    </span>
+  </div>
+);
 
 export default function CompanyStep({
   form,
@@ -38,235 +65,210 @@ export default function CompanyStep({
     return parts.join(" ");
   };
 
+  const inputStyles = {
+    label: {
+      fontFamily: "'DM Sans', sans-serif",
+      fontSize: "0.72rem",
+      fontWeight: 600,
+      letterSpacing: "0.1em",
+      textTransform: "uppercase" as const,
+      color: "#6b6b6b",
+      marginBottom: "6px",
+    },
+    input: {
+      fontSize: "0.95rem",
+      borderColor: "#e0e0e0",
+      borderRadius: "2px",
+      height: "48px",
+    },
+  };
+
   return (
-    <Stack>
+    <Stack gap="md">
       <TextInput
-        label={
-          <Text component="span" c="black" fw={600}>
-            Nom de la société
-          </Text>
-        }
+        label="Nom de la société"
         withAsterisk
-        placeholder="Ex: AutoEquip"
-        size="lg"
-        styles={{
-          input: {
-            fontSize: "16px",
-          },
-        }}
+        placeholder="Ex : AutoEquip SAS"
+        styles={inputStyles}
         {...form.getInputProps("companyName")}
       />
 
       {/* Adresse de facturation */}
-      <Grid>
-        <Grid.Col span={12}>
+      <div>
+        <SectionTitle>Adresse de facturation</SectionTitle>
+        <Stack gap="sm" mt="xs">
           <TextInput
-            label={
-              <Text component="span" c="black" fw={600}>
-                Adresse de Facturation
-              </Text>
-            }
-            placeholder="Adresse"
+            label="Adresse"
+            placeholder="Numéro et nom de rue"
             withAsterisk
-            size="lg"
-            styles={{
-              input: {
-                fontSize: "16px",
-              },
-            }}
+            styles={inputStyles}
             {...form.getInputProps("billing.address1")}
           />
-        </Grid.Col>
-
-        <Grid.Col span={12}>
           <TextInput
-            label={
-              <Text component="span" c="black" fw={600}>
-                Complément d&apos;adresse
-              </Text>
-            }
-            size="lg"
-            placeholder="Bâtiment, étage..."
-            styles={{
-              input: {
-                fontSize: "16px",
-              },
-            }}
+            label="Complément d'adresse"
+            placeholder="Bâtiment, étage, digicode…"
+            styles={inputStyles}
             {...form.getInputProps("billing.address2")}
           />
-        </Grid.Col>
-
-        {/* ⬇️ CP + Ville (facturation) */}
-        <Grid.Col span={12}>
           <ZipCity form={form} path="billing" required />
-        </Grid.Col>
-      </Grid>
+        </Stack>
+      </div>
 
-      <Switch
-        label={
-          <Text component="span" c="black" fw={600}>
-            Adresse de Livraison différente
-          </Text>
-        }
-        checked={different}
-        onChange={(e) =>
-          form.setFieldValue("hasDifferentShipping", e.currentTarget.checked)
-        }
-      />
+      {/* Switch livraison différente */}
+      <div style={{
+        display: "flex",
+        alignItems: "center",
+        gap: "12px",
+        padding: "14px 16px",
+        background: "var(--ae-off-white)",
+        borderRadius: "2px",
+        border: "1px solid var(--ae-light-gray)",
+      }}>
+        <Switch
+          checked={different}
+          onChange={(e) => form.setFieldValue("hasDifferentShipping", e.currentTarget.checked)}
+          color="dark"
+          size="sm"
+        />
+        <Text style={{
+          fontFamily: "'DM Sans', sans-serif",
+          fontSize: "0.85rem",
+          fontWeight: 500,
+          color: "var(--ae-charcoal)",
+        }}>
+          Adresse de livraison différente
+        </Text>
+      </div>
 
       {different && (
-        <Grid>
-          <Grid.Col span={12}>
+        <div>
+          <SectionTitle>Adresse de livraison</SectionTitle>
+          <Stack gap="sm" mt="xs">
             <TextInput
-              label={
-                <Text component="span" c="black" fw={600}>
-                  Adresse de Livraison
-                </Text>
-              }
-              placeholder="Adresse"
+              label="Adresse"
+              placeholder="Numéro et nom de rue"
               withAsterisk
-              styles={{
-                input: {
-                  fontSize: "16px",
-                },
-              }}
-              size="lg"
+              styles={inputStyles}
               {...form.getInputProps("shipping.address1")}
             />
-          </Grid.Col>
-
-          <Grid.Col span={12}>
             <TextInput
-              label={
-                <Text component="span" c="black" fw={600}>
-                  Complément d&apos;adresse
-                </Text>
-              }
-              placeholder="Bâtiment, étage..."
-              styles={{
-                input: {
-                  fontSize: "16px",
-                },
-              }}
+              label="Complément d'adresse"
+              placeholder="Bâtiment, étage…"
+              styles={inputStyles}
               {...form.getInputProps("shipping.address2")}
             />
-          </Grid.Col>
-
-          {/* ⬇️ CP + Ville (livraison) */}
-          <Grid.Col span={12}>
             <ZipCity form={form} path="shipping" required />
-          </Grid.Col>
-        </Grid>
+          </Stack>
+        </div>
       )}
 
-      <Divider my="md" variant="solid" />
+      {/* Séparateur */}
+      <div style={{ height: "1px", background: "var(--ae-light-gray)", margin: "4px 0" }} />
 
-      {/* SIRET avec formatage et saisie digits-only */}
+      {/* SIRET */}
       <TextInput
-        label={
-          <Text component="span" c="black" fw={600}>
-            N° SIRET (ex: 123 456 789 12345)
-          </Text>
-        }
-        placeholder="__ __ __ __ __ __ __ __ __ __ __"
+        label="N° SIRET"
+        placeholder="000 000 000 00000"
         withAsterisk
-        size="lg"
+        styles={{
+          ...inputStyles,
+          input: {
+            ...inputStyles.input,
+            fontFamily: "monospace",
+            letterSpacing: "0.08em",
+          },
+        }}
         value={formatSiret(form.values.siret)}
-        onChange={(e) =>
-          form.setFieldValue("siret", toDigits14(e.currentTarget.value))
-        }
+        onChange={(e) => form.setFieldValue("siret", toDigits14(e.currentTarget.value))}
         inputMode="numeric"
         pattern="\d*"
         onKeyDown={(e) => {
-          const allowed = [
-            "Backspace",
-            "Delete",
-            "ArrowLeft",
-            "ArrowRight",
-            "Tab",
-            "Home",
-            "End",
-          ];
+          const allowed = ["Backspace", "Delete", "ArrowLeft", "ArrowRight", "Tab", "Home", "End"];
           if (allowed.includes(e.key)) return;
           if (!/^\d$/.test(e.key)) e.preventDefault();
         }}
         onPaste={(e) => {
           e.preventDefault();
-          const pasted = (e.clipboardData.getData("text") || "").replace(
-            /\D/g,
-            ""
-          );
+          const pasted = (e.clipboardData.getData("text") || "").replace(/\D/g, "");
           form.setFieldValue("siret", toDigits14(form.values.siret + pasted));
         }}
         rightSectionWidth={38}
         rightSection={
-          <Text size="xs" c="dimmed">
+          <Text style={{ fontSize: "0.7rem", color: "var(--ae-gray)" }}>
             {form.values.siret.length}/14
           </Text>
         }
+        error={form.errors.siret}
       />
 
-      <Radio.Group
-        label={
-          <Text component="span" fw={700} fz="lg" c="black">
-            Secteur d&apos;activité
-          </Text>
-        }
-        {...form.getInputProps("sector")}
-      >
-        {isMobile ? (
-          <Stack mt="md" gap="md">
-            <Radio
-              value="Mécanique"
-              size="md"
-              label={<Text fz="lg">Mécanique</Text>}
-            />
-            <Radio
-              value="Carrosserie"
-              size="md"
-              label={<Text fz="lg">Carrosserie</Text>}
-            />
-            <Radio
-              value="Distributeur"
-              size="md"
-              label={<Text fz="lg">Distributeur</Text>}
-            />
-            <Radio
-              value="Loueur"
-              size="md"
-              label={<Text fz="lg">Loueur</Text>}
-            />
-            <Radio value="Agent" size="md" label={<Text fz="lg">Agent</Text>} />
-          </Stack>
-        ) : (
-          <Group mt="md" gap="xl" align="center">
-            <Radio
-              value="Mécanique"
-              size="md"
-              label={<Text fz="lg">Mécanique</Text>}
-            />
-            <Radio
-              value="Carrosserie"
-              size="md"
-              label={<Text fz="lg">Carrosserie</Text>}
-            />
-            <Radio
-              value="Distributeur"
-              size="md"
-              label={<Text fz="lg">Distributeur</Text>}
-            />
-            <Radio
-              value="Loueur"
-              size="md"
-              label={<Text fz="lg">Loueur</Text>}
-            />
-            <Radio value="Agent" size="md" label={<Text fz="lg">Agent</Text>} />
-          </Group>
-        )}
-      </Radio.Group>
+      {/* Secteur */}
+      <div>
+        <SectionTitle>Secteur d&apos;activité</SectionTitle>
+        <Radio.Group mt="sm" {...form.getInputProps("sector")}>
+          {isMobile ? (
+            <Stack gap="sm">
+              {["Mécanique", "Carrosserie", "Distributeur", "Loueur", "Agent"].map((v) => (
+                <Radio
+                  key={v}
+                  value={v}
+                  label={v}
+                  color="dark"
+                  styles={{
+                    label: {
+                      fontFamily: "'DM Sans', sans-serif",
+                      fontSize: "0.9rem",
+                      cursor: "pointer",
+                    },
+                  }}
+                />
+              ))}
+            </Stack>
+          ) : (
+            <Group gap="xl">
+              {["Mécanique", "Carrosserie", "Distributeur", "Loueur", "Agent"].map((v) => (
+                <Radio
+                  key={v}
+                  value={v}
+                  label={v}
+                  color="dark"
+                  styles={{
+                    label: {
+                      fontFamily: "'DM Sans', sans-serif",
+                      fontSize: "0.9rem",
+                      cursor: "pointer",
+                    },
+                  }}
+                />
+              ))}
+            </Group>
+          )}
+          {form.errors.sector && (
+            <Text style={{ fontSize: "0.8rem", color: "#c8102e", marginTop: "6px" }}>
+              {form.errors.sector}
+            </Text>
+          )}
+        </Radio.Group>
+      </div>
 
-      <Group justify="flex-end" mt={-30}>
-        <Button onClick={onNext}>Continuer</Button>
+      <Group justify="flex-end" mt="md">
+        <Button
+          onClick={onNext}
+          style={{
+            background: "var(--ae-black)",
+            color: "var(--ae-white)",
+            borderRadius: "2px",
+            fontFamily: "'DM Sans', sans-serif",
+            fontSize: "0.78rem",
+            fontWeight: 600,
+            letterSpacing: "0.1em",
+            textTransform: "uppercase",
+            height: "44px",
+            paddingInline: "28px",
+            border: "none",
+          }}
+        >
+          Continuer →
+        </Button>
       </Group>
     </Stack>
   );
