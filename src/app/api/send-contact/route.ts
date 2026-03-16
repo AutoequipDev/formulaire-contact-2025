@@ -15,7 +15,6 @@ const fileToBuffer = async (f: File | null) =>
 
 export async function POST(req: Request) {
   const ct = req.headers.get("content-type") || "";
-  console.log("🧪 Content-Type:", ct);
 
   try {
     let values: ContactFormValues;
@@ -25,7 +24,6 @@ export async function POST(req: Request) {
 
     if (ct.includes("multipart/form-data")) {
       const formData = await req.formData();
-      console.log("🧪 formData keys:", Array.from(formData.keys()));
 
       const payloadStr = formData.get("payload") as string | null;
       if (!payloadStr) {
@@ -40,24 +38,7 @@ export async function POST(req: Request) {
       rib = (formData.get("rib") as File) || null;
       identityDocs =
         (formData.getAll("identityDocs").filter(Boolean) as File[]) || [];
-
-      // logs tailles
-      console.log(
-        "📎 KBIS:",
-        kbis ? `${kbis.name} • ${kbis.size}o • ${kbis.type}` : "—"
-      );
-      console.log(
-        "📎 RIB:",
-        rib ? `${rib.name} • ${rib.size}o • ${rib.type}` : "—"
-      );
-      console.log(
-        "📎 ID docs:",
-        identityDocs.length
-          ? identityDocs.map((f) => `${f.name} • ${f.size}o • ${f.type}`)
-          : "—"
-      );
     } else if (ct.includes("application/json")) {
-      // ⛔️ Si tu veux *obligatoirement* les PJ, renvoie une erreur:
       return NextResponse.json(
         {
           success: false,
@@ -66,8 +47,6 @@ export async function POST(req: Request) {
         },
         { status: 415 }
       );
-      // Sinon, dé-commente pour tolérer JSON sans PJ:
-      // values = await req.json();
     } else {
       return NextResponse.json(
         { success: false, error: `Content-Type non supporté: ${ct}` },
@@ -79,10 +58,8 @@ export async function POST(req: Request) {
     const ribBuf = await fileToBuffer(rib);
     const identityBufs = await Promise.all(identityDocs.map(fileToBuffer));
 
-    // Génère le PDF récap (affiche juste les noms)
     const pdfBuffer = await generatePdfBuffer(values);
 
-    // Charge la signature depuis public/signature.png
     const signaturePath = path.join(process.cwd(), "public", "signature.png");
     const signatureBuffer = readFileSync(signaturePath);
 
@@ -110,13 +87,11 @@ export async function POST(req: Request) {
             },
           ]
         : []),
-
       ...identityBufs.map((buf, i) => ({
         filename: `CNI_${i + 1}_` + identityDocs[i]?.name,
         content: buf!,
         contentType: identityDocs[i]?.type || "application/octet-stream",
       })),
-      // Signature en tant qu'image inline (pas en PJ)
       {
         filename: "signature.png",
         content: signatureBuffer,
@@ -124,11 +99,6 @@ export async function POST(req: Request) {
         cid: "signature@autoequip",
       },
     ];
-
-    console.log(
-      "📦 Attachments à envoyer:",
-      attachments.map((a) => a.filename)
-    );
 
     const success = await pushEmail({
       objet: "📩 Nouveau formulaire client",
@@ -144,7 +114,6 @@ export async function POST(req: Request) {
 
     return NextResponse.json({ success });
   } catch (e) {
-    console.error("Erreur envoi mail:", e);
     return NextResponse.json(
       { success: false, error: "Erreur envoi mail" },
       { status: 500 }

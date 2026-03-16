@@ -5,6 +5,7 @@ import { Notifications } from "@mantine/notifications";
 
 import "@mantine/core/styles.css";
 import "@mantine/notifications/styles.css";
+import "./globals.css";
 
 export const metadata: Metadata = {
   title: "Formulaire Contact 2025",

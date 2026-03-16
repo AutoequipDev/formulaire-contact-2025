@@ -1,76 +1,155 @@
+/* ─── Layout principal ─────────────────────────────────────── */
 .wrapper {
   width: 100vw;
-  height: 100dvh;
+  min-height: 100dvh;
   display: grid;
-  grid-template-columns: auto 1fr; /* 👈 l'image prend ce dont elle a besoin, le form prend le reste */
+  grid-template-columns: 45% 1fr;
+  background: var(--ae-off-white);
 }
 
+/* ─── Colonne image ────────────────────────────────────────── */
 .imageCol {
-  width: 100%;
+  position: sticky;
+  top: 0;
   height: 100dvh;
-  /* image collée à gauche, entièrement visible */
-  background: url("/images/imagebg.png") left center / contain no-repeat;
+  overflow: hidden;
+  background: var(--ae-black);
 }
 
+.imageCol::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(
+    160deg,
+    rgba(200, 16, 46, 0.18) 0%,
+    rgba(10, 10, 10, 0.72) 60%,
+    rgba(10, 10, 10, 0.9) 100%
+  );
+  z-index: 1;
+}
+
+.imageCol::after {
+  content: "";
+  position: absolute;
+  bottom: 0;
+  left: 0;
+  right: 0;
+  height: 40%;
+  background: linear-gradient(to top, var(--ae-black), transparent);
+  z-index: 1;
+}
 
 .image {
-  height: 100%;                  /* pleine hauteur */
-  width: auto;                   /* garde les proportions */
-  max-width: 40vw;               /* 👈 limite à 40% max de la largeur */
-  object-fit: contain;           /* jamais recadrée */
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center;
+  filter: grayscale(20%) contrast(1.08);
+}
+
+.imageBrand {
+  position: absolute;
+  top: 36px;
+  left: 40px;
+  z-index: 2;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0;
+}
+
+.imageQr {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+  z-index: 2;
+}
+
+.imageQr img {
+  border-radius: 6px;
   display: block;
 }
 
-.formCol {
-  height: 100%;                 /* prend toute la hauteur */
-  overflow: auto;                /* le formulaire scrolle si besoin */
-  display: flex;
-  align-items: center;
-  justify-content: center;
-
+.imageQrLabel {
+  font-family: "DM Sans", sans-serif;
+  font-size: 0.65rem;
+  font-weight: 500;
+  letter-spacing: 0.08em;
+  color: rgba(255, 255, 255, 0.75);
+  text-transform: lowercase;
 }
-/* Agrandir tout le contenu à l'intérieur du Paper */
-.bigForm :global(.mantine-Input-label) {
-  font-size: 1.15rem;
+
+.imageTagline {
+  position: absolute;
+  bottom: 52px;
+  left: 48px;
+  right: 48px;
+  z-index: 2;
+}
+
+.imageTaglineText {
+  font-family: "Playfair Display", serif;
+  font-size: 2rem;
+  font-weight: 400;
+  color: var(--ae-white);
   line-height: 1.35;
-  white-space: normal;
+  opacity: 0.9;
 }
 
-.bigForm :global(.mantine-Input-input) {
-  height: 68px;          /* 👈 hauteur des inputs */
-  font-size: 1.15rem;
-  padding: 16px 18px;    /* plus d'air */
+.imageTaglineText em {
+  font-style: italic;
+  color: rgba(200, 16, 46, 0.85);
 }
 
-.bigForm :global(textarea.mantine-Input-input) {
-  min-height: 200px;     /* textarea bien plus haute */
-  height: auto;          /* laisser grandir si besoin */
-  line-height: 1.5;
-  padding: 16px 18px;
+/* ─── Colonne formulaire ────────────────────────────────────── */
+.formCol {
+  height: 100dvh;
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+  background: var(--ae-white);
+  scroll-behavior: smooth;
 }
 
-.bigForm :global(.mantine-Button-root) {
-  height: 64px;          /* 👈 gros boutons */
-  font-size: 1.1rem;
-  padding-inline: 24px;
+.formCol::-webkit-scrollbar {
+  width: 4px;
+}
+.formCol::-webkit-scrollbar-track {
+  background: var(--ae-off-white);
+}
+.formCol::-webkit-scrollbar-thumb {
+  background: var(--ae-light-gray);
+  border-radius: 2px;
 }
 
-.bigForm :global(.mantine-Stepper-stepLabel) {
-  font-size: 1.08rem;
-  line-height: 1.3;
-  white-space: normal;    /* labels sur plusieurs lignes */
+/* ─── Paper interne (contenu) ───────────────────────────────── */
+.formInner {
+  padding: 52px 56px 64px;
+  width: 100%;
+  flex: 1;
 }
 
-/* un peu plus d'espacement vertical entre les blocs */
-.bigForm :global(.mantine-Stack-root) {
-  gap: 16px;
+@media (max-width: 1100px) {
+  .formInner {
+    padding: 40px 40px 56px;
+  }
 }
 
-@media (max-width: 62em) { /* ≈ md */
+/* ─── Responsive mobile ─────────────────────────────────────── */
+@media (max-width: 900px) {
   .wrapper {
-    grid-template-columns: 1fr;  /* mobile: form en full width */
+    grid-template-columns: 1fr;
   }
   .imageCol {
-    display: none;               /* cache l'image sur mobile */
+    display: none;
+  }
+  .formCol {
+    height: auto;
+    min-height: 100dvh;
+  }
+  .formInner {
+    padding: 32px 24px 48px;
   }
 }
