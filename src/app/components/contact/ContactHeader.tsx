@@ -47,37 +47,49 @@ export default function ContactHeader({ step }: { step: number }) {
         </span>
       </div>
 
-      {/* Titre */}
-      <h1 style={{
-        fontFamily: "'Playfair Display', serif",
-        fontSize: "clamp(1.6rem, 3vw, 2.2rem)",
-        fontWeight: 600,
-        color: "var(--ae-black)",
-        lineHeight: 1.2,
-        marginBottom: "8px",
-        letterSpacing: "-0.01em",
-      }}>
-        {current.title}
-      </h1>
+      {/* Titre + Logo/QR alignés */}
+      <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", gap: "16px" }}>
+        <div>
+          <h1 style={{
+            fontFamily: "'Playfair Display', serif",
+            fontSize: "clamp(1.6rem, 3vw, 2.2rem)",
+            fontWeight: 600,
+            color: "var(--ae-black)",
+            lineHeight: 1.2,
+            marginBottom: "8px",
+            letterSpacing: "-0.01em",
+          }}>
+            {current.title}
+          </h1>
+          <p style={{
+            fontFamily: "'DM Sans', sans-serif",
+            fontSize: "0.9rem",
+            color: "var(--ae-gray)",
+            fontWeight: 300,
+            lineHeight: 1.5,
+          }}>
+            {current.sub}
+          </p>
+        </div>
 
-      {/* Sous-titre */}
-      <p style={{
-        fontFamily: "'DM Sans', sans-serif",
-        fontSize: "0.9rem",
-        color: "var(--ae-gray)",
-        fontWeight: 300,
-        lineHeight: 1.5,
-        marginBottom: "0",
-      }}>
-        {current.sub}
-      </p>
+        {/* Logo + QR côte à côte */}
+        <div style={{ display: "flex", alignItems: "center", gap: "12px", flexShrink: 0 }}>
+          <div style={{ display: "flex", flexDirection: "column", alignItems: "center", gap: "3px" }}>
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img src="/api/qrcode" alt="QR autoequip.shop" width={90} height={90} style={{ borderRadius: "4px", display: "block" }} />
+            <span style={{
+              fontFamily: "'DM Sans', sans-serif",
+              fontSize: "0.55rem",
+              fontWeight: 500,
+              letterSpacing: "0.06em",
+              color: "var(--ae-gray)",
+            }}>autoequip.shop</span>
+          </div>
+        </div>
+      </div>
 
       {/* Ligne décorative */}
-      <div style={{
-        display: "flex",
-        gap: "4px",
-        marginTop: "20px",
-      }}>
+      <div style={{ display: "flex", gap: "4px", marginTop: "20px" }}>
         {[0, 1, 2].map((i) => (
           <div key={i} style={{
             height: "2px",
